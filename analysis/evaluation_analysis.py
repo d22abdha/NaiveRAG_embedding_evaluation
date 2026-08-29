@@ -13,7 +13,7 @@ def save_csv(df: pd.DataFrame, path: Path):
 
 
 def compute_summary(df: pd.DataFrame) -> pd.DataFrame:
-    summary = df.groupby("embedding").agg(
+    summary = df.groupby(["chunking", "embedding"]).agg(
         recall_mean=("recall@k", "mean"),
         recall_std=("recall@k", "std"),
         recall_count=("recall@k", "count"),
@@ -34,6 +34,7 @@ def compute_summary(df: pd.DataFrame) -> pd.DataFrame:
 
     # DROPS std + count (keeps only mean + CI for reporting)
     summary = summary[[
+        "chunking",
         "embedding",
         "recall_mean", "recall_ci95",
         "mrr_mean", "mrr_ci95",
@@ -41,6 +42,15 @@ def compute_summary(df: pd.DataFrame) -> pd.DataFrame:
     ]]
 
     embedding_order = ["openai-small", "openai-large"]
+    chunking_order = ["sentence", "recursive", "token"]
+
+
+    summary["chunking"] = pd.Categorical(
+        summary["chunking"],
+        categories=chunking_order,
+        ordered=True
+    )
+
 
     summary["embedding"] = pd.Categorical(
         summary["embedding"],
@@ -48,7 +58,8 @@ def compute_summary(df: pd.DataFrame) -> pd.DataFrame:
         ordered=True
     )
 
-    return summary.sort_values("embedding")
+    summary = summary.sort_values(["chunking", "embedding"])
+    return summary
 
 
 def create_barplots(summary: pd.DataFrame, output_dir: Path):
@@ -59,7 +70,7 @@ def create_barplots(summary: pd.DataFrame, output_dir: Path):
     ]
 
     for mean_col, ci_col, title, filename in metrics:
-        plt.figure(figsize=(5, 4))
+        plt.figure(figsize=(8, 4))
 
         x = range(len(summary))
 
@@ -70,13 +81,17 @@ def create_barplots(summary: pd.DataFrame, output_dir: Path):
             capsize=5,
             width=0.4
         )
+        labels = [
+             f"{chunking}\n{embedding}"
+             for chunking, embedding in zip(summary["chunking"], summary["embedding"])
+        ]
 
-        plt.xticks(x, summary["embedding"])
+        plt.xticks(x, labels, fontsize=6)
+
         plt.ylim(0, 1.05)
 
-        plt.title(f"{title} by Embedding Model")
         plt.ylabel(f"Mean {title} with 95% CI")
-        plt.xlabel("Embedding Model")
+        plt.xlabel("Chunking Strategy and Embedding Model")
 
         plt.tight_layout()
         plt.savefig(output_dir / filename, dpi=300)
@@ -107,26 +122,19 @@ def format_anova_result(anova: pd.DataFrame, df: pd.DataFrame) -> str:
     )
 
 
-def run_one_way_anova_ndcg_repeated_measures(df: pd.DataFrame, output_dir: Path):
+def run_two_way_anova_ndcg_repeated_measures(df: pd.DataFrame, output_dir: Path):
     anova = pg.rm_anova(
-        
-        dv="ndcg@k",                                                                              
-        within="embedding",                        
-        subject="query_id",                        
+        dv="ndcg@k",
+        within=["embedding", "chunking"],
+        subject="query_id",
         data=df,
         detailed=True
     )
+    anova.to_csv(
+        output_dir / "anova_ndcg_results.csv",
+        index=False)
 
-    anova.to_csv(output_dir / "anova_ndcg_results.csv", index=False)
-
-    formatted_result = format_anova_result(anova, df)
-
-    with open(output_dir / "anova_ndcg_results.txt", "w", encoding="utf-8") as f:
-        f.write(anova.to_string())
-        f.write("\n\n")
-        f.write(formatted_result)
-
-    print(formatted_result)
+    print(anova)
 
     return anova
 
@@ -139,7 +147,7 @@ def run_pipeline(input_file: Path, output_dir: Path):
 
     create_barplots(summary, output_dir)
 
-    run_one_way_anova_ndcg_repeated_measures(df, output_dir)
+    run_two_way_anova_ndcg_repeated_measures(df, output_dir)
 
 
 if __name__ == "__main__":

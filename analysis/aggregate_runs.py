@@ -35,23 +35,32 @@ def run_pipeline(input_dir: Path, output_file: Path):
 
     # --------------------------------------------
     # STEP 2: Compute mean across all runs
-    # > For each (embedding, query_id) --> Average metrics over all experiment runs
+    # > For each (chunking, embedding, query_id) --> Average metrics over all experiment runs
     # --------------------------------------------
     final = (
-        all_data.groupby(["embedding", "query_id"])
+        all_data.groupby(["chunking", "embedding", "query_id"])
         .agg({
             "recall@k": "mean",
             "mrr": "mean",
             "ndcg@k": "mean"
         })
         .reset_index()
+        .sort_values(["chunking", "embedding", "query_id"])
     )
 
     # --------------------------------------------
     # STEP 3: Fix sorting order (NOT alphabetical)
     # > Ensure correct experimental structure order
     # --------------------------------------------
+    chunking_order = ["sentence", "recursive", "token"]
     embedding_order = ["openai-small", "openai-large"]
+
+    # Convert to categorical so pandas respects custom order
+    final["chunking"] = pd.Categorical(
+        final["chunking"],
+        categories=chunking_order,
+        ordered=True
+    )
 
     final["embedding"] = pd.Categorical(
         final["embedding"],
@@ -60,7 +69,7 @@ def run_pipeline(input_dir: Path, output_file: Path):
     )
 
     # Final sort using experimental structure
-    final = final.sort_values(["embedding", "query_id"])
+    final = final.sort_values(["chunking", "embedding", "query_id"])
 
     # Save final aggregated dataset
     save_csv(final, output_file)

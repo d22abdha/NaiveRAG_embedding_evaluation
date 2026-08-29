@@ -1,5 +1,4 @@
-      Source        SS   DF        MS         F     p_unc       ng2  eps
-0  embedding  0.054657    1  0.054657  6.275096  0.013258  0.005128  1.0
-1      Error  1.376208  158  0.008710       NaN       NaN       NaN  NaN
-
-A one-way repeated-measures ANOVA showed a statistically significant effect of embedding model on nDCG@k, F(1, 158) = 6.28, p = 0.0133, η² = 0.0051.
+                 Source        SS  ddof1  ddof2        MS          F         p_unc     p_GG_corr       ng2       eps
+0             embedding  0.163972      1    158  0.163972   6.275096  1.325833e-02  1.325833e-02  0.004192  1.000000
+1              chunking  1.068441      2    316  0.534220  28.903963  2.965481e-12  4.546324e-11  0.026701  0.880021
+2  embedding * chunking  0.026408      2    316  0.013204   3.217642  4.136513e-02  4.160545e-02  0.000678  0.995213
