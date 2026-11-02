@@ -98,28 +98,6 @@ def create_barplots(summary: pd.DataFrame, output_dir: Path):
         plt.close()
 
 
-def format_anova_result(anova: pd.DataFrame, df: pd.DataFrame) -> str:
-    row = anova.iloc[0]
-    ## Extract degrees of freedom to show: F(1, 158)
-    if "ddof1" in anova.columns and "ddof2" in anova.columns:
-        df1 = int(row["ddof1"])
-        df2 = int(row["ddof2"])
-    else:
-        df1 = int(row["DF"])
-        df2 = df["query_id"].nunique() - 1
-   
-    f_value = row["F"]
-    p_value = row["p_unc"]
-    eta = row["ng2"]
-  
-    significance = "statistically significant" if p_value < 0.05 else "not statistically significant"
-    
-    return (
-        f"A one-way repeated-measures ANOVA showed a {significance} "
-        f"effect of embedding model on nDCG@k, "
-        f"F({df1}, {df2}) = {f_value:.2f}, "
-        f"p = {p_value:.4f}, η²g = {eta:.4f}."
-    )
 
 
 def run_two_way_anova_ndcg_repeated_measures(df: pd.DataFrame, output_dir: Path):
