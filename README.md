@@ -6,7 +6,7 @@ An experimental pipeline that measures how the **embedding model** and the **chu
 
 ## Why this study?
 
-Chunking determines the boundaries and amount of contextual information contained within each retrieval unit and therefore affects the information available to the embedding model. The retriever relies on vector representations that capture semantic relationships between texts. Embedding models therefore form the foundation of similarity-based retrieval and directly influence retrieval performance in RAG system:
+Chunking determines the boundaries and amount of context in each retrieval unit, and therefore what information the embedding model receives. The retriever relies on vector representations that capture semantic relationships between texts, so embedding models form the foundation of similarity-based retrieval and directly influence retrieval performance in RAG systems. This study tests both choices under controlled conditions:
 
 - **Controlled comparison.** All six configurations (2 embedding models × 3 chunking strategies) use the same corpus, the same queries, the same chunk size (256 tokens) and the same k = 5.
 - **Repeated runs.** The full experiment was run five times, and the results were averaged per query.
@@ -22,7 +22,7 @@ Chunking determines the boundaries and amount of contextual information containe
 3. **Query dataset.** Generates one question per paragraph, each linked to its source article and paragraph. `gpt-4o-mini` then rewrites the questions into natural.
 4. **Chunking.** Turns each paragraph and subpoint into a document with metadata, then splits it with three [Chonkie](https://docs.chonkie.ai) chunkers.
 5. **Indexing and retrieval.** Embeds the chunks into LlamaIndex's `VectorStoreIndex` and retrieves the top 5 chunks per query.
-6. **Evaluation.** A retrieved chunk is relevant if both chunk and query article_number and paragraph_id matches. Recall@5, MRR and nDCG@5 are computed with `rank_eval`.
+6. **Evaluation.** A retrieved chunk counts as relevant if its article_number and paragraph_id match the query's source paragraph (binary relevance). Recall@5, MRR and nDCG@5 are computed with rank_eval.
 7. **Analysis.** Averages the five runs per query, then produces summary statistics, bar plots with 95% confidence intervals and the ANOVA (`pandas`, `matplotlib`, `pingouin`).
 
 
