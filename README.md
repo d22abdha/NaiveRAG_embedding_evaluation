@@ -6,7 +6,7 @@ An experimental pipeline that measures how the **embedding model** and the **chu
 
 ## Why this study?
 
-Chunking and embedding are the first two decisions in any RAG system. They decide which text the language model ever gets to see. Many guides treat the embedding model as the main lever, but chunking is often chosen by default settings. This project tests both under controlled conditions:
+Chunking determines the boundaries and amount of contextual information contained within each retrieval unit and therefore affects the information available to the embedding model. The retriever relies on vector representations that capture semantic relationships between texts. Embedding models therefore form the foundation of similarity-based retrieval and directly influence retrieval performance in RAG system:
 
 - **Controlled comparison.** All six configurations (2 embedding models × 3 chunking strategies) use the same corpus, the same queries, the same chunk size (256 tokens) and the same k = 5.
 - **Repeated runs.** The full experiment was run five times, and the results were averaged per query.
@@ -17,7 +17,7 @@ Chunking and embedding are the first two decisions in any RAG system. They decid
 
 ## How it works
 
-1. **PDF extraction.** Reads the official GDPR PDF (EUR-Lex, CELEX 32016R0679) with PyMuPDF and parses it into articles.
+1. **PDF extraction.** Exract all 99 GDPR PDF articles into JSON format.
 2. **Structuring.** Selects 55 of the 99 articles and converts them into a hierarchical JSON format (article → paragraph → subpoint).
 3. **Query dataset.** Generates one question per paragraph, each linked to its source article and paragraph. `gpt-4o-mini` then rewrites the questions into natural.
 4. **Chunking.** Turns each paragraph and subpoint into a document with metadata, then splits it with three [Chonkie](https://docs.chonkie.ai) chunkers.
@@ -83,7 +83,7 @@ NaiveRAG_embedding_evaluation/
 - Only the retrieval step is evaluated. Answer generation is outside the scope of the study.
 
 
-## Acknowledgments
+## Built with
 
 - **[LlamaIndex](https://www.llamaindex.ai/)**: indexing and vector retrieval.
 - **[Chonkie](https://docs.chonkie.ai)**: recursive, sentence and token chunkers.
