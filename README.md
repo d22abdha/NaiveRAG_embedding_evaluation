@@ -22,7 +22,7 @@ Chunking determines the boundaries and amount of context in each retrieval unit,
 3. **Query dataset.** Generates one question per paragraph, each linked to its source article and paragraph. `gpt-4o-mini` then rewrites the questions into natural, self-contained queries, giving 159 queries in total.
 4. **Chunking.** Turns each paragraph and subpoint into a document with metadata, then splits it with three [Chonkie](https://docs.chonkie.ai) chunkers.
 5. **Indexing and retrieval.** Embeds the chunks into LlamaIndex's `VectorStoreIndex` and retrieves the top 5 chunks per query.
-6. **Evaluation.** A retrieved chunk counts as relevant if its (article_number and paragraph_id) match the query's source paragraph (binary relevance). Recall@5, MRR and nDCG@5 are computed with (rank_eval).
+6. **Evaluation.** A retrieved chunk counts as relevant if its `article_number` and `paragraph_id` match the query's source paragraph (binary relevance). Recall@5, MRR and nDCG@5 are computed with `rank_eval`.
 7. **Analysis.** Averages the five runs per query, then produces summary statistics, bar plots with 95% confidence intervals and the ANOVA (`pandas`, `matplotlib`, `pingouin`).
 
 
@@ -45,7 +45,7 @@ Embedding and query rewriting use the OpenAI API. Set your key as an environment
 
 You can get a key at [platform.openai.com](https://platform.openai.com). 
 ```bash
-OPENAI_API_KEY="sk-your-key-here"     # Windows (cmd): set OPENAI_API_KEY
+export OPENAI_API_KEY="sk-your-key-here"     # Windows (cmd): set OPENAI_API_KEY=sk-your-key-here
 ```
 
 ## Running the experiments
@@ -58,6 +58,7 @@ python run_experiments.py --all --runs 5      # all six configurations, five run
 cd ..
 python analysis/aggregate_runs.py
 python analysis/evaluation_analysis.py
+pip install -r requirements.txt
 ```
 
 
@@ -112,9 +113,9 @@ NaiveRAG_embedding_evaluation/
 
 If you use this code or data in your research, please cite the thesis:
 
-> Abdishakur, H. (2026). *Evaluating the Impact of Embedding Models and Chunking Strategies on Retrieval Performance in Naive RAG* [Bachelor's thesis, University of Skövde].
-
+> Hassan, A. (2026). *Evaluating the Impact of Embedding Models and Chunking Strategies on Retrieval Performance in Naive RAG* [Bachelor's thesis, University of Skövde].
 **BibTeX:**
+
 
 ```bibtex
 @thesis{hassan2026naiverag,
