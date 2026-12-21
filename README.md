@@ -6,7 +6,7 @@ An experimental pipeline that measures how the **embedding model** and the **chu
 
 ## Why this study?
 
-Chunking determines the boundaries and amount of context in each retrieval unit, and therefore what information the embedding model receives. The retriever relies on vector representations that capture semantic relationships between texts, so embedding models form the foundation of similarity-based retrieval and directly influence retrieval performance in RAG systems. This study tests both choices under controlled conditions:
+Chunking determines the boundaries and amount of context in each retrieval unit, which in turn shapes the information the embedding model receives. The retriever relies on vector representations that capture semantic relationships between texts, so embedding models form the foundation of similarity-based retrieval and directly influence retrieval performance in RAG systems. This study tests both choices under controlled conditions:
 
 - **Controlled comparison.** All six configurations (2 embedding models × 3 chunking strategies) use the same corpus, the same queries, the same chunk size (256 tokens) and the same k = 5.
 - **Repeated runs.** The full experiment was run five times, and the results were averaged per query.
