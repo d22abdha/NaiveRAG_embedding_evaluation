@@ -114,6 +114,7 @@ NaiveRAG_embedding_evaluation/
 If you use this code or data in your research, please cite the thesis:
 
 > Hassan, A. (2026). *Evaluating the Impact of Embedding Models and Chunking Strategies on Retrieval Performance in Naive RAG* [Bachelor's thesis, University of Skövde].
+
 **BibTeX:**
 
 
