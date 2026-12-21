@@ -17,12 +17,12 @@ Chunking determines the boundaries and amount of context in each retrieval unit,
 
 ## How it works
 
-1. **PDF extraction.** Exract all 99 GDPR PDF articles into JSON format.
+1. **PDF extraction.** Extracts all 99 GDPR articles from the PDF into JSON format.
 2. **Structuring.** Selects 55 of the 99 articles and converts them into a hierarchical JSON format (article → paragraph → subpoint).
-3. **Query dataset.** Generates one question per paragraph, each linked to its source article and paragraph. `gpt-4o-mini` then rewrites the questions into natural.
+3. **Query dataset.** Generates one question per paragraph, each linked to its source article and paragraph. `gpt-4o-mini` then rewrites the questions into natural, self-contained queries, giving 159 queries in total.
 4. **Chunking.** Turns each paragraph and subpoint into a document with metadata, then splits it with three [Chonkie](https://docs.chonkie.ai) chunkers.
 5. **Indexing and retrieval.** Embeds the chunks into LlamaIndex's `VectorStoreIndex` and retrieves the top 5 chunks per query.
-6. **Evaluation.** A retrieved chunk counts as relevant if its article_number and paragraph_id match the query's source paragraph (binary relevance). Recall@5, MRR and nDCG@5 are computed with rank_eval.
+6. **Evaluation.** A retrieved chunk counts as relevant if its (article_number and paragraph_id) match the query's source paragraph (binary relevance). Recall@5, MRR and nDCG@5 are computed with (rank_eval).
 7. **Analysis.** Averages the five runs per query, then produces summary statistics, bar plots with 95% confidence intervals and the ANOVA (`pandas`, `matplotlib`, `pingouin`).
 
 
@@ -44,6 +44,22 @@ pip install -r requirements.txt
 Embedding and query rewriting use the OpenAI API. Set your key as an environment variable before you run anything.
 
 You can get a key at [platform.openai.com](https://platform.openai.com). 
+```bash
+OPENAI_API_KEY="sk-your-key-here"     # Windows (cmd): set OPENAI_API_KEY
+```
+
+## Running the experiments
+
+The processed corpus, queries and chunks are already included. Run the pipeline from inside `naive_rag_pipeline/`:
+
+```bash
+cd naive_rag_pipeline
+python run_experiments.py --all --runs 5      # all six configurations, five runs
+cd ..
+python analysis/aggregate_runs.py
+python analysis/evaluation_analysis.py
+```
+
 
 
 ## Project structure
@@ -101,8 +117,8 @@ If you use this code or data in your research, please cite the thesis:
 **BibTeX:**
 
 ```bibtex
-@thesis{abdishakur2026naiverag,
-  author = {Abdishakur, Hassan},
+@thesis{hassan2026naiverag,
+  author = {Hassan, Abdishakur},
   title  = {Evaluating the Impact of Embedding Models and Chunking Strategies on Retrieval Performance in Naive RAG},
   type   = {Bachelor's thesis},
   school = {University of Skövde},
