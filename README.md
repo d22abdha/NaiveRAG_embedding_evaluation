@@ -58,7 +58,6 @@ python run_experiments.py --all --runs 5      # all six configurations, five run
 cd ..
 python analysis/aggregate_runs.py
 python analysis/evaluation_analysis.py
-pip install -r requirements.txt
 ```
 
 
